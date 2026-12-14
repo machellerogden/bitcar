@@ -42,7 +42,14 @@ function getConfiguredRepos(config) {
     if (!resultPromises.length) {
         return Promise.resolve([]);
     }
-    return Promise.all(resultPromises);
+    return Promise.all(resultPromises).then(excludeOrgs(githubConfig));
+}
+
+// GitHub logins are not case sensitive, so compare in lower case.
+function excludeOrgs(githubConfig) {
+    const excluded = _.map(githubConfig.excludeOrgs, _.toLower);
+    return (results) => _.map(results, (repos) =>
+        _.reject(repos, (repo) => excluded.includes(_.toLower(repo.name.split('/')[0]))));
 }
 
 function parseLinkHeader(header) {

@@ -92,6 +92,23 @@ If you'd like to use bitcar with your private repos, you'll need to setup a
 account](https://github.com/settings/tokens/new). Please ensure you've set the
 correct scope for this token. The `repo` scope should be fully enabled.
 
+## Exclude GitHub orgs
+
+With a token, bitcar caches every repo that your account can access.
+To remove the repos of some users or orgs, add `excludeOrgs` to the github driver in `~/.bitcar/config`.
+The names are not case sensitive.
+
+```json
+{
+    "type": "github",
+    "host": "github.com",
+    "accessToken": "...",
+    "excludeOrgs": ["some-org"]
+}
+```
+
+Run `bit -r` after you change this list.
+
 ## Experimental Features
 
 *WARNING: Experimental features are named so for a reason! These are currently under active development and may or may not be part of future releases. Use at your own risk.*
