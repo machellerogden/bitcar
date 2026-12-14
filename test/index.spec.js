@@ -186,6 +186,20 @@ describe('the bitcar router', () => {
             expect(http.get).toHaveBeenCalled();
         });
 
+        it('removes repos owned by orgs in excludeOrgs', async () => {
+            vi.spyOn(config, 'get').mockReturnValue({
+                drivers: [{ type: 'github', host: 'github.com', accessToken: 'token', excludeOrgs: ['drop'] }]
+            });
+            http.get.mockResolvedValue({
+                status: 200,
+                data: [{ full_name: 'keep/a' }, { full_name: 'Drop/b' }],
+                headers: new Headers()
+            });
+            await router({ _: [], refresh: true });
+            const cache = JSON.parse(nodeFs.readFileSync(CACHE_PATH, 'utf8'));
+            expect(cache['github.com'].map((r) => r.name)).toEqual(['keep/a']);
+        });
+
         it('makes no requests when github is not configured', async () => {
             vi.spyOn(config, 'get').mockReturnValue(configWithoutGithub);
             await router({ _: [], refresh: true });
